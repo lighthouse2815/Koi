@@ -17,7 +17,7 @@
     var currentAction = currentUrl.Split('/', StringSplitOptions.RemoveEmptyEntries).Skip(1).FirstOrDefault();
     currentUrl = currentAction?.ToLowerInvariant() switch
     {
-        "newsdetail" or "newspreview" => Links.GetPathByAction("News", "Home"),
+        "newsdetail" => Links.GetPathByAction("News", "Home"),
         "menu" => Links.GetPathByAction("OurTea", "Home"),
         "responsibility" or "precision" or "people" or "connections" => Links.GetPathByAction("Impact", "Home"),
         _ => currentUrl

@@ -38,10 +38,8 @@ internal static class InitialCatalogSeed
             migration.InsertData("Stores", ["Id", "Name", "Phone", "Hours", "Address", "CityId", "Photo", "NavigationUrl", "AcceptsOrders", "IsPublished", "SortOrder", "Revision"],
                 [Id("Stores", store.Id), store.Name, store.Phone, store.Hours, store.Address, store.LocationId == 0 ? null! : Id("StoreCities", store.LocationId), store.Photo, store.NavigationUrl, true, true, store.Id, 1]);
 
-        var menus = MenuCatalog.Documents;
-        for (var order = 0; order < menus.Count; order++)
-            migration.InsertData("Menus", ["Id", "Label", "File", "SortOrder", "IsPublished", "Revision"],
-                [Id("Menus", order + 1), menus[order].Label, "/menus/" + menus[order].File, order, true, 1]);
+        migration.InsertData("Menus", ["Id", "Label", "File", "SortOrder", "IsPublished", "Revision"],
+            [Id("Menus", 1), "KOI Thé", "/menus/menu_1772420360655077_0.jpg", 0, true, 1]);
     }
 
     private static Guid Id(string table, int value)
