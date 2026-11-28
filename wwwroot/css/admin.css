@@ -432,7 +432,6 @@ button.admin-menu-toggle { display: none; }
     color: var(--admin-accent);
 }
 
-.page-description { margin: 7px 0 0; color: var(--admin-muted); }
 .page-links { display: flex; flex-wrap: wrap; gap: 7px 14px; margin: -6px 0 18px; }
 
 .card, .login-card, .search, .table-wrap {
@@ -557,7 +556,7 @@ tbody tr:hover { background: #fafbf8; }
 
 .article-cell strong { display: block; }
 .cell-detail { display: block; margin-top: 3px; color: var(--admin-muted); font-size: 13px; }
-.badge, .category-home, .category-order, .order-status {
+.category-home, .category-order, .order-status {
     display: inline-flex;
     align-items: center;
     padding: 4px 9px;
@@ -569,7 +568,6 @@ tbody tr:hover { background: #fafbf8; }
     white-space: nowrap;
 }
 
-.badge { margin: 5px 5px 0 0; }
 
 .row-actions {
     display: flex;
@@ -650,11 +648,9 @@ fieldset.upload-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
 }
 
 .editor .card { box-shadow: none; }
-.editor .card > label:first-child, .field-row label:first-child { margin-top: 0; }
+.editor .card > label:first-child { margin-top: 0; }
 .editor aside .button { width: 100%; margin: 20px 0 0; }
 .editor aside > a { display: block; margin-top: 10px; }
-.field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 15px; }
-.content-editor { font: 14px/1.6 ui-monospace, monospace; }
 
 .current-image, .current-icon { display: block; margin: 0 0 10px; border-radius: 7px; }
 .current-image { width: 100%; max-height: 200px; object-fit: contain; background: #f4f4f0; }
@@ -782,6 +778,5 @@ fieldset.upload-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
     .login-card { grid-template-columns: minmax(0, 1fr); }
     .login-visual { min-height: 158px; background-position: 63% 47%; }
     .search-field { max-width: none; }
-    .field-row { grid-template-columns: minmax(0, 1fr); }
     .admin-heading-icon { --admin-icon-size: 23px; width: 42px; height: 42px; }
 }
