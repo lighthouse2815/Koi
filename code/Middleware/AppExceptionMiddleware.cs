@@ -62,12 +62,6 @@ public class AppExceptionMiddleware(RequestDelegate next)
         } databaseException when postgres.ConstraintName == "FK_Drinks_Category_CategoryId"
             && databaseException.Entries.Any(entry => entry.State == EntityState.Deleted && entry.Entity is Category)
             => ErrorCode.CATEGORY_HAS_DRINKS,
-        DbUpdateException
-        {
-            InnerException: PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation } postgres
-        } databaseException when postgres.ConstraintName == "FK_Stores_StoreCities_CityId"
-            && databaseException.Entries.Any(entry => entry.State == EntityState.Deleted && entry.Entity is StoreCity)
-            => ErrorCode.STORE_CITY_HAS_STORES,
         _ => null
     };
 }

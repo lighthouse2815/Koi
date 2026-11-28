@@ -43,3 +43,12 @@ Mở trình duyệt tại `http://localhost:5118`; trang quản trị nằm tạ
 
 Đăng nhập quản trị bằng `admin@koi.local` / `KoiDev@2026!`.
 
+
+## Nội dung tĩnh
+
+Chỉnh sửa chi nhánh, khu vực, tin tức, thực đơn và đồ uống nổi bật trong
+`Components/Home/Data/PublicContent.json`, rồi build lại ứng dụng. Giữ nguyên
+GUID của chi nhánh, khu vực và bài viết khi cập nhật nội dung để các liên kết
+và bộ lọc đơn hàng cũ tiếp tục hoạt động. Các bảng nội dung cũ được giữ trong
+PostgreSQL. Nội dung đã chỉnh qua quản trị có thể được đối chiếu với các bảng
+này khi chuyển sang file tĩnh.

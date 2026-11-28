@@ -9,10 +9,6 @@
 </SectionContent>
 <div class="content-page" id="home">
     <div class="newsDetailWrap menu-pin">
-        @if (IsAdminPreview)
-        {
-            <p role="status">Bản xem trước dành cho quản trị viên.</p>
-        }
         <div class="banner-area">
             <div class="head-area">
                 <div class="info-area">
@@ -67,6 +63,4 @@
 
 @code {
     [Parameter, EditorRequired] public NewsArticle Model { get; set; } = default!;
-
-    [Parameter] public bool IsAdminPreview { get; set; }
 }

@@ -1,14 +1,14 @@
 using Koi.Web.Data;
 using Koi.Web.Exceptions;
 using Koi.Web.Models;
+using Koi.Web.Presentation;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
 namespace Koi.Web.Services;
 
 public class OrderService(
-    ApplicationDbContext database,
-    StoreService storeService
+    ApplicationDbContext database
 )
 {
     public async Task<OrderListViewModel> GetAdminListAsync(Guid? storeId, OrderStatus? status, int page)
@@ -23,10 +23,20 @@ public class OrderService(
         var pageCount = Math.Max(1, (int)Math.Ceiling(await query.CountAsync() / (double)pageSize));
         page = Math.Clamp(page, 1, pageCount);
 
-        var branches = await database.Stores.AsNoTracking()
-            .Where(store => store.AcceptsOrders || database.Orders.Any(order => order.StoreId == store.Id))
-            .OrderBy(store => store.Name)
+        var currentBranches = PublicContent.OrderingBranches;
+        var currentBranchIds = currentBranches.Select(branch => branch.Id).ToArray();
+        var historicalBranches = await database.Orders.AsNoTracking()
+            .Where(order => order.StoreId.HasValue && !currentBranchIds.Contains(order.StoreId.Value))
+            .GroupBy(order => order.StoreId)
+            .Select(group => group.OrderByDescending(order => order.CreatedAt).ThenBy(order => order.Id)
+                .Select(order => new Store
+                {
+                    Id = order.StoreId!.Value,
+                    Name = order.StoreName,
+                    Address = order.StoreAddress
+                }).First())
             .ToListAsync();
+        var branches = currentBranches.Concat(historicalBranches).OrderBy(store => store.Name).ToList();
 
         return new OrderListViewModel
         {
@@ -101,7 +111,7 @@ public class OrderService(
         if (checkout.Fulfillment == FulfillmentMethod.Delivery && string.IsNullOrWhiteSpace(checkout.DeliveryAddress))
             errors.Add(("Checkout.DeliveryAddress", ErrorCode.ORDER_ADDRESS_REQUIRED));
 
-        var store = await storeService.GetStoreAcceptingOrdersAsync(checkout.StoreId);
+        var store = PublicContent.OrderingBranches.SingleOrDefault(store => store.Id == checkout.StoreId);
         if (store == null)
             errors.Add(("", ErrorCode.ORDER_BRANCH_UNAVAILABLE));
 
@@ -160,7 +170,7 @@ public class OrderService(
     ){
         search = search?.Trim();
 
-        var stores = await storeService.GetStoresAcceptingOrdersAsync();
+        var stores = PublicContent.OrderingBranches.ToList();
 
         var query = database.Drinks.AsNoTracking();
         if (drinkId.HasValue) query = query.Where(value => value.Id == drinkId);

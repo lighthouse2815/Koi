@@ -7,7 +7,7 @@ public class ImageUploadService(IConfiguration configuration)
 {
     public object CreateUploadSignature(string folder)
     {
-        var allowedFolders = new[] { "categories", "drinks", "featured-drinks", "menus", "news", "stores" };
+        var allowedFolders = new[] { "categories", "drinks" };
         if (!allowedFolders.Contains(folder))
             throw new AppException(ErrorCode.UPLOAD_FOLDER_INVALID);
 

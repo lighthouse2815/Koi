@@ -40,8 +40,6 @@ public class DashboardController(ApplicationDbContext database) : Controller
         return View(new DashboardViewModel(
             await database.Orders.CountAsync(cancellationToken),
             await database.Drinks.CountAsync(cancellationToken),
-            await database.Stores.CountAsync(cancellationToken),
-            await database.NewsArticles.CountAsync(cancellationToken),
             chart,
             recentOrders.Select(order => order with { CreatedAt = TimeZoneInfo.ConvertTimeFromUtc(order.CreatedAt, timeZone) }).ToList()));
     }

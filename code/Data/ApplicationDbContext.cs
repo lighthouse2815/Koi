@@ -1,7 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
-using System.Text.Json;
-using System.Text.Json.Nodes;
 using Koi.Web.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -12,41 +8,21 @@ namespace Koi.Web.Data;
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
     : IdentityDbContext<IdentityUser<Guid>, IdentityRole<Guid>, Guid>(options)
 {
-    public DbSet<NewsArticle> NewsArticles => Set<NewsArticle>();
-    public DbSet<StoreCity> StoreCities => Set<StoreCity>();
-    public DbSet<Store> Stores => Set<Store>();
-    public DbSet<Menu> Menus => Set<Menu>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Drink> Drinks => Set<Drink>();
-    public DbSet<FeaturedDrink> FeaturedDrinks => Set<FeaturedDrink>();
     public DbSet<Order> Orders => Set<Order>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-        builder.Entity<Store>().HasOne(value => value.City).WithMany().OnDelete(DeleteBehavior.Restrict);
-        builder.Entity<Menu>().HasIndex(value => value.SortOrder);
         builder.Entity<Category>().ToTable("Category");
         builder.Entity<Drink>().HasOne(value => value.Category).WithMany(value => value.Drinks).OnDelete(DeleteBehavior.Restrict);
         builder.Entity<Drink>().HasIndex(value => new { value.CategoryId, value.SortOrder });
         builder.Entity<Drink>().Property(value => value.Price).HasPrecision(12, 0);
         builder.Entity<OrderItem>().HasOne(value => value.Drink).WithMany().OnDelete(DeleteBehavior.SetNull);
         builder.Entity<OrderItem>().Property(value => value.UnitPrice).HasPrecision(12, 0);
-        builder.Entity<Order>().HasOne(value => value.Store).WithMany().OnDelete(DeleteBehavior.SetNull);
+        builder.Entity<Order>().HasIndex(value => value.StoreId);
         builder.Entity<Order>().HasIndex(value => new { value.Status, value.CreatedAt });
         builder.Entity<Order>().HasIndex(value => new { value.CustomerId, value.CreatedAt });
-        var articles = builder.Entity<NewsArticle>();
-        articles.Property(article => article.Category).HasConversion<string>().HasMaxLength(10);
-        articles.HasIndex(article => article.Date);
-        articles.HasIndex(article => article.IsFeatured).IsUnique().HasFilter("\"IsFeatured\" = TRUE");
-        using var stream = typeof(ApplicationDbContext).Assembly.GetManifestResourceStream("Koi.Web.Data.NewsSeed.json")
-            ?? throw new InvalidOperationException("News seed data is missing.");
-        var seed = JsonNode.Parse(stream)!.AsArray();
-        var prefix = Convert.ToHexString(MD5.HashData(Encoding.UTF8.GetBytes("NewsArticles")))[..24];
-        foreach (var item in seed)
-        {
-            item!["id"] = Guid.ParseExact($"{prefix}{item["id"]!.GetValue<int>():x8}", "N").ToString();
-        }
-        articles.HasData(JsonSerializer.Deserialize<NewsArticle[]>(seed.ToJsonString(), new JsonSerializerOptions(JsonSerializerDefaults.Web))!);
     }
 }

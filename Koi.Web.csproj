@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Components/Home/Data/PublicContent.json" LogicalName="Koi.Web.Presentation.PublicContent.json" />
     <EmbeddedResource Include="code/Data/Stores.json" LogicalName="Koi.Web.Data.Stores.json" />
     <EmbeddedResource Include="code/Data/NewsSeed.json" LogicalName="Koi.Web.Data.NewsSeed.json" />
     <EmbeddedResource Include="code/Data/SeedVietnameseUpdates.json" LogicalName="Koi.Web.Data.SeedVietnameseUpdates.json" />
@@ -21,7 +22,6 @@
 
   <ItemGroup>
     <PackageReference Include="CloudinaryDotNet" Version="1.29.3" />
-    <PackageReference Include="HtmlSanitizer" Version="9.2.1039" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.14" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

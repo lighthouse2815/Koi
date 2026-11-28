@@ -39,13 +39,8 @@ builder.Services.AddControllersWithViews(options => options.Filters.Add(new Auto
     });
 
 builder.Services.AddScoped<ImageUploadService>();
-builder.Services.AddScoped<NewsArticleService>();
-builder.Services.AddScoped<MenuService>();
 builder.Services.AddScoped<DrinkService>();
-builder.Services.AddScoped<FeaturedDrinkService>();
 builder.Services.AddScoped<CategoryService>();
-builder.Services.AddScoped<StoreService>();
-builder.Services.AddScoped<StoreCityService>();
 builder.Services.AddScoped<OrderService>();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(
@@ -91,12 +86,6 @@ app.MapControllerRoute(
     "legacy-drink-categories",
     "Admin/DrinkCategories/{action=Index}/{id?}",
     new { area = "Admin", controller = "Category" }
-).Add(endpoint => endpoint.Metadata.Add(new SuppressLinkGenerationMetadata()));
-
-app.MapControllerRoute(
-    "legacy-geography",
-    "Admin/Geography/{action=Index}/{id?}",
-    new { area = "Admin", controller = "StoreCities" }
 ).Add(endpoint => endpoint.Metadata.Add(new SuppressLinkGenerationMetadata()));
 
 app.MapControllerRoute("areas", "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");

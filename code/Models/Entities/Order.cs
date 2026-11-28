@@ -8,7 +8,6 @@ public class Order
     public Guid? CustomerId { get; set; }
 
     public Guid? StoreId { get; set; }
-    public Store? Store { get; set; }
 
     [Required, StringLength(300)] 
     public string StoreName { get; set; } = "";

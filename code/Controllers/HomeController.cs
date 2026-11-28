@@ -2,55 +2,42 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Koi.Web.Models;
 using Koi.Web.Services;
-using Microsoft.AspNetCore.Authorization;
+using Koi.Web.Presentation;
 
 namespace Koi.Web.Controllers;
 
-public class HomeController(
-    NewsArticleService newsArticleService,
-    CategoryService categoryService,
-    FeaturedDrinkService featuredDrinkService,
-    StoreService storeService,
-    MenuService menuService
-) : Controller
+public class HomeController(CategoryService categoryService, IConfiguration configuration) : Controller
 {
     public async Task<IActionResult> Index()
     {
-        var news = await newsArticleService.GetForHomeAsync();
         var categories = await categoryService.GetListAsync(forHome: true);
-        return View(new HomeViewModel(news, categories));
+        return View(new HomeViewModel(PublicContent.HomeNews, categories));
     }
 
     public async Task<IActionResult> OurTea()
     {
         var categories = await categoryService.GetListAsync(includeDrinks: true);
-        var featured = await featuredDrinkService.GetListAsync();
-        return View(new OurTeaViewModel(categories, featured));
+        return View(new OurTeaViewModel(categories, PublicContent.FeaturedDrinks));
     }
 
-    public async Task<IActionResult> Menu() => View(await menuService.GetListAsync());
+    public IActionResult Menu() => View(PublicContent.Menus);
 
-    public async Task<IActionResult> News(string? category, int page = 1)
-        => View(await newsArticleService.GetNewsAsync(category, page));
+    public IActionResult News(string? category, int page = 1) => View(PublicContent.GetNews(category, page));
 
-    public async Task<IActionResult> NewsDetail(Guid id)
+    public IActionResult NewsDetail(Guid id)
     {
-        var article = await newsArticleService.GetArticleAsync(id);
+        var article = PublicContent.GetArticle(id);
         return article == null ? NotFound() : View(article);
     }
 
-    [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> NewsPreview(Guid id)
+    public IActionResult Store(Guid s = default, int page = 1)
     {
-        var article = await newsArticleService.GetArticleAsync(id);
-        if (article == null)
-            return NotFound();
-        ViewData["IsAdminPreview"] = true;
-        return View("NewsDetail", article);
+        var brandName = configuration["Brand:Name"]
+            ?? throw new InvalidOperationException("Configure Brand:Name.");
+        var brandLogo = configuration["Brand:Logo"]
+            ?? throw new InvalidOperationException("Configure Brand:Logo.");
+        return View(PublicContent.GetStores(s, page, brandName, brandLogo));
     }
-
-    public async Task<IActionResult> Store(Guid s = default, int page = 1)
-        => View(await storeService.GetStoresAsync(s, page));
 
     public IActionResult Impact() => View();
 
