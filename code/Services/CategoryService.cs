@@ -61,6 +61,7 @@ public class CategoryService(ApplicationDbContext database)
         model.CurrentIcon = category.Icon;
 
         var normalizedName = model.Name.Trim().ToLower();
+
         var nameExists = await database.Categories.AnyAsync(existingCategory =>
             existingCategory.Id != category.Id &&
             existingCategory.Name.Trim().ToLower() == normalizedName);

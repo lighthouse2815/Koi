@@ -8,6 +8,7 @@ public class ImageUploadService(IConfiguration configuration)
     public object CreateUploadSignature(string folder)
     {
         var allowedFolders = new[] { "categories", "drinks" };
+
         if (!allowedFolders.Contains(folder))
             throw new AppException(ErrorCode.UPLOAD_FOLDER_INVALID);
 
@@ -39,8 +40,14 @@ public class ImageUploadService(IConfiguration configuration)
         var cloudName = settings["CloudName"];
         var apiKey = settings["ApiKey"];
         var apiSecret = settings["ApiSecret"];
-        if (string.IsNullOrWhiteSpace(cloudName) || string.IsNullOrWhiteSpace(apiKey) || string.IsNullOrWhiteSpace(apiSecret))
+
+        if (
+            string.IsNullOrWhiteSpace(cloudName) ||
+            string.IsNullOrWhiteSpace(apiKey) ||
+            string.IsNullOrWhiteSpace(apiSecret)
+        )
             throw new AppException(ErrorCode.CLOUDINARY_NOT_CONFIGURED);
+
         return new Cloudinary(new Account(cloudName, apiKey, apiSecret));
     }
 }

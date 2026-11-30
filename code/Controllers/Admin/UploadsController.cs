@@ -4,9 +4,11 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Koi.Web.Controllers.Admin;
 
-[Area("Admin"), Authorize(Roles = "Admin")]
+[Area("Admin")]
+[Authorize(Roles = "Admin")]
 public class UploadsController(ImageUploadService uploads) : Controller
 {
     [HttpPost]
-    public IActionResult Sign(string folder) => Json(uploads.CreateUploadSignature(folder));
+    public IActionResult Sign(string folder)
+        => Json(uploads.CreateUploadSignature(folder));
 }
