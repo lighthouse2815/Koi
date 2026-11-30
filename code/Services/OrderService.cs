@@ -1,7 +1,6 @@
 using Koi.Web.Data;
 using Koi.Web.Exceptions;
 using Koi.Web.Models;
-using Koi.Web.Presentation;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -11,32 +10,15 @@ public class OrderService(
     ApplicationDbContext database
 )
 {
-    public async Task<OrderListViewModel> GetAdminListAsync(Guid? storeId, OrderStatus? status, int page)
+    public async Task<OrderListViewModel> GetAdminListAsync(OrderStatus? status, int page)
     {
         var query = database.Orders.AsNoTracking().Include(order => order.Items).AsQueryable();
-        if (storeId.HasValue)
-            query = query.Where(order => order.StoreId == storeId);
         if (status.HasValue)
             query = query.Where(order => order.Status == status);
 
         const int pageSize = 25;
         var pageCount = Math.Max(1, (int)Math.Ceiling(await query.CountAsync() / (double)pageSize));
         page = Math.Clamp(page, 1, pageCount);
-
-        var currentBranches = PublicContent.OrderingBranches;
-        var currentBranchIds = currentBranches.Select(branch => branch.Id).ToArray();
-        var historicalBranches = await database.Orders.AsNoTracking()
-            .Where(order => order.StoreId.HasValue && !currentBranchIds.Contains(order.StoreId.Value))
-            .GroupBy(order => order.StoreId)
-            .Select(group => group.OrderByDescending(order => order.CreatedAt).ThenBy(order => order.Id)
-                .Select(order => new Store
-                {
-                    Id = order.StoreId!.Value,
-                    Name = order.StoreName,
-                    Address = order.StoreAddress
-                }).First())
-            .ToListAsync();
-        var branches = currentBranches.Concat(historicalBranches).OrderBy(store => store.Name).ToList();
 
         return new OrderListViewModel
         {
@@ -45,8 +27,6 @@ public class OrderService(
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync(),
-            Branches = branches,
-            StoreId = storeId,
             Status = status,
             Page = page,
             PageCount = pageCount
@@ -111,10 +91,6 @@ public class OrderService(
         if (checkout.Fulfillment == FulfillmentMethod.Delivery && string.IsNullOrWhiteSpace(checkout.DeliveryAddress))
             errors.Add(("Checkout.DeliveryAddress", ErrorCode.ORDER_ADDRESS_REQUIRED));
 
-        var store = PublicContent.OrderingBranches.SingleOrDefault(store => store.Id == checkout.StoreId);
-        if (store == null)
-            errors.Add(("", ErrorCode.ORDER_BRANCH_UNAVAILABLE));
-
         var drinks = (await GetCartLinesAsync(drinkIds)).ToDictionary(drink => drink.DrinkId);
         if (drinks.Count != drinkIds.Length)
             errors.Add(("", ErrorCode.ORDER_DRINK_UNAVAILABLE));
@@ -127,9 +103,6 @@ public class OrderService(
         {
             Id = checkout.OrderId,
             CustomerId = customerId,
-            StoreId = store!.Id,
-            StoreName = store.Name,
-            StoreAddress = store.Address,
             CustomerName = checkout.CustomerName.Trim(),
             CustomerPhone = checkout.CustomerPhone.Trim(),
             Fulfillment = checkout.Fulfillment,
@@ -170,7 +143,6 @@ public class OrderService(
     ){
         search = search?.Trim();
 
-        var stores = PublicContent.OrderingBranches.ToList();
 
         var query = database.Drinks.AsNoTracking();
         if (drinkId.HasValue) query = query.Where(value => value.Id == drinkId);
@@ -207,7 +179,6 @@ public class OrderService(
                     .SingleOrDefaultAsync();
         return new OrderingPageViewModel
         {
-            Stores = stores,
             Drinks = drinks,
             CategoryId = categoryId,
             DrinkId = drinkId,

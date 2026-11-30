@@ -13,7 +13,7 @@
 </a>
 
 <div class="order-shell" data-order-cart data-lines-url="@Url.Action("CartLines")" data-customer-token="@ViewData["CustomerToken"]">
-    <noscript><p class="order-notice">Bật JavaScript để chọn chi nhánh, dùng giỏ hàng và đặt món.</p></noscript>
+    <noscript><p class="order-notice">Bật JavaScript để dùng giỏ hàng và đặt món.</p></noscript>
     <section class="order-hero" aria-labelledby="order-title">
         <div class="order-hero-copy">
             <h1 id="order-title">
@@ -29,38 +29,6 @@
             <div class="order-hero-drink"><img src="~/images/drink-milk-tea.png" width="561" height="786" alt="" fetchpriority="high" /></div>
         </div>
     </section>
-
-    <details class="branch-picker" id="branches" open>
-        <summary>
-            <span class="order-arrow branch-symbol" aria-hidden="true">↗</span>
-            <span class="branch-summary">
-                <small>Chi nhánh của bạn</small>
-                <strong data-branch-name>Chọn chi nhánh nhận đơn</strong>
-                <span class="branch-address" data-branch-address hidden></span>
-            </span>
-            <span class="branch-change"><b data-branch-change>Danh sách</b> <span aria-hidden="true">↓</span></span>
-        </summary>
-        <div class="branch-picker-content">
-            @if (Model.Stores.Count == 0)
-            {
-                <p>Hiện chưa có chi nhánh mở nhận đơn.</p>
-            }
-            else
-            {
-                <form method="post" asp-antiforgery="false" class="inline-form" data-branch-form>
-                    <label class="visually-hidden" for="storeId">Chi nhánh nhận đơn</label>
-                    <select id="storeId" name="storeId" required>
-                        <option value="">Chọn chi nhánh</option>
-                        @foreach (var store in Model.Stores)
-                        {
-                            <option value="@store.Id" data-name="@store.Name" data-address="@store.Address">@store.Name · @store.Address</option>
-                        }
-                    </select>
-                    <button class="order-button" type="submit">Xác nhận <span aria-hidden="true">↗</span></button>
-                </form>
-            }
-        </div>
-    </details>
 
     <div id="drinks">
         <p class="order-notice" role="status" data-cart-message hidden><span></span> <a href="#cart" hidden>Xem giỏ hàng <span aria-hidden="true">↗</span></a></p>
@@ -117,11 +85,6 @@
                                     <h3>@name</h3>
                                     <div class="drink-buy-row">
                                         <p class="drink-price">@(drink.Price > 0 ? drink.Price.Value.ToString("N0", culture) + " đ" : "Chưa mở bán")</p>
-                                        @if (drink.Price > 0)
-                                        {
-                                            <a class="drink-branch-link" asp-action="Index" asp-route-categoryId="@Model.CategoryId" asp-route-drinkId="@drink.Id"
-                                               asp-route-search="@Model.Search" asp-fragment="branches" aria-label="Chọn món @name">Chọn món <span class="order-arrow" aria-hidden="true">+</span></a>
-                                        }
                                     </div>
                                     @if (drink.Price > 0)
                                     {
@@ -184,9 +147,8 @@
                         Chưa tải được giá giỏ hàng. <button type="button" class="order-button" data-retry-prices>Thử lại</button>
                     </p>
                     <div class="cart-total"><span>Tạm tính</span><strong data-cart-total>0 đ</strong></div>
-                    <p class="cart-payment-note">Thanh toán khi nhận hàng.<br />Chi nhánh sẽ xác nhận phí giao hàng.</p>
+                    <p class="cart-payment-note">Thanh toán khi nhận hàng.<br />Phí giao hàng sẽ được xác nhận sau.</p>
                     <a href="#checkout" class="checkout-link order-button" data-checkout-link hidden>Thông tin nhận hàng <span aria-hidden="true">↓</span></a>
-                    <a href="#branches" class="checkout-link order-button" data-choose-branch>Chọn chi nhánh <span aria-hidden="true">↗</span></a>
                 </section>
 
                 <section class="checkout-panel" id="checkout" tabindex="-1" hidden>
@@ -199,7 +161,7 @@
                         <input asp-for="Checkout.CustomerPhone" type="tel" required maxlength="30" autocomplete="tel" />
                         <label asp-for="Checkout.Fulfillment">Cách nhận hàng</label>
                         <select asp-for="Checkout.Fulfillment">
-                            <option value="0">Nhận tại chi nhánh</option>
+                            <option value="0">Tự đến lấy</option>
                             <option value="1">Giao hàng</option>
                         </select>
                         <label asp-for="Checkout.DeliveryAddress">Địa chỉ giao hàng</label>

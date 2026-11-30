@@ -34,7 +34,7 @@ public class DashboardController(ApplicationDbContext database) : Controller
             .OrderByDescending(order => order.CreatedAt)
             .ThenBy(order => order.Id)
             .Take(5)
-            .Select(order => new DashboardOrder(order.Id, order.StoreName, order.CreatedAt, order.Status))
+            .Select(order => new DashboardOrder(order.Id, order.CustomerName, order.CreatedAt, order.Status))
             .ToListAsync(cancellationToken);
 
         return View(new DashboardViewModel(

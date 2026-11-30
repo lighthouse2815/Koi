@@ -21,7 +21,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         builder.Entity<Drink>().Property(value => value.Price).HasPrecision(12, 0);
         builder.Entity<OrderItem>().HasOne(value => value.Drink).WithMany().OnDelete(DeleteBehavior.SetNull);
         builder.Entity<OrderItem>().Property(value => value.UnitPrice).HasPrecision(12, 0);
-        builder.Entity<Order>().HasIndex(value => value.StoreId);
         builder.Entity<Order>().HasIndex(value => new { value.Status, value.CreatedAt });
         builder.Entity<Order>().HasIndex(value => new { value.CustomerId, value.CreatedAt });
     }

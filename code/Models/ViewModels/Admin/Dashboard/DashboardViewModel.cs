@@ -8,4 +8,4 @@ public record DashboardViewModel(
 
 public record DashboardOrderDay(DateOnly Date, int Count);
 
-public record DashboardOrder(Guid Id, string StoreName, DateTime CreatedAt, OrderStatus Status);
+public record DashboardOrder(Guid Id, string CustomerName, DateTime CreatedAt, OrderStatus Status);

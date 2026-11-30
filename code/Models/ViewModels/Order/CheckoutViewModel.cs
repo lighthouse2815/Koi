@@ -5,7 +5,6 @@ namespace Koi.Web.Models;
 public class CheckoutViewModel
 {
     public Guid OrderId { get; set; }
-    public Guid StoreId { get; set; }
     [Required] public string CustomerToken { get; set; } = "";
     public List<CartItem> Items { get; set; } = [];
 

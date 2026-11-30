@@ -32,8 +32,6 @@ public record ErrorCode(string Code, string Message, int StatusCode)
     public static readonly ErrorCode ORDER_ADDRESS_REQUIRED =
         new("ORDER_ADDRESS_REQUIRED", "Nhập địa chỉ giao hàng.", StatusCodes.Status400BadRequest);
 
-    public static readonly ErrorCode ORDER_BRANCH_UNAVAILABLE =
-        new("ORDER_BRANCH_UNAVAILABLE", "Chi nhánh không còn nhận đơn. Vui lòng chọn chi nhánh khác.", StatusCodes.Status400BadRequest);
 
     public static readonly ErrorCode ORDER_CART_EMPTY =
         new("ORDER_CART_EMPTY", "Giỏ hàng đang trống.", StatusCodes.Status400BadRequest);

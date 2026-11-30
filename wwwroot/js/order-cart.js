@@ -41,11 +41,6 @@
     const root = document.querySelector('[data-order-cart]');
     if (!root) return;
 
-    const branchPicker = root.querySelector('#branches');
-    const branchSelect = root.querySelector('#storeId');
-    const branchName = root.querySelector('[data-branch-name]');
-    const branchAddress = root.querySelector('[data-branch-address]');
-    const branchChange = root.querySelector('[data-branch-change]');
     const notice = root.querySelector('[data-cart-message]');
     const cartLines = root.querySelector('[data-cart-lines]');
     const lineTemplate = root.querySelector('[data-cart-line]');
@@ -56,7 +51,6 @@
     const checkoutButton = checkoutForm.querySelector('button[type="submit"]');
     const checkoutErrors = checkout.querySelector('[data-checkout-errors]');
     const checkoutLink = root.querySelector('[data-checkout-link]');
-    const chooseBranch = root.querySelector('[data-choose-branch]');
     const prices = new Map();
 
     let cart = readCart();
@@ -68,7 +62,7 @@
     function readCart() {
         try {
             const saved = JSON.parse(localStorage.getItem(cartKey));
-            if (typeof saved?.storeId === 'string' && typeof saved.orderId === 'string' && Array.isArray(saved.items)) {
+            if (typeof saved?.orderId === 'string' && Array.isArray(saved.items)) {
                 const items = saved.items.filter(item => typeof item?.drinkId === 'string'
                     && Number.isInteger(item.quantity) && item.quantity >= 1 && item.quantity <= 20);
                 return { ...saved, items: items.slice(0, 20) };
@@ -76,7 +70,7 @@
         } catch {
             // A missing or unreadable cart starts empty.
         }
-        return { storeId: '', orderId: '', items: [] };
+        return { orderId: '', items: [] };
     }
 
     function notify(text, showCart = false) {
@@ -85,11 +79,11 @@
         notice.hidden = !text;
     }
 
-    function saveCart(storeId, items) {
+    function saveCart(items) {
         try {
             const bytes = crypto.getRandomValues(new Uint8Array(16));
             const orderId = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
-            const nextCart = { storeId, items, orderId };
+            const nextCart = { items, orderId };
             localStorage.setItem(cartKey, JSON.stringify(nextCart));
             cart = nextCart;
             checkoutErrors.hidden = true;
@@ -99,18 +93,6 @@
             notify('Trình duyệt chưa cho phép lưu giỏ hàng.');
             return false;
         }
-    }
-
-    function renderBranch() {
-        if (branchSelect) branchSelect.value = cart.storeId;
-        const branch = branchSelect?.selectedOptions[0];
-        const selected = Boolean(branch?.value);
-        root.toggleAttribute('data-has-branch', selected);
-        branchName.textContent = selected ? branch.dataset.name : 'Chọn chi nhánh nhận đơn';
-        branchAddress.textContent = selected ? branch.dataset.address : '';
-        branchAddress.hidden = !selected;
-        branchChange.textContent = selected ? 'Thay đổi' : 'Danh sách';
-        branchPicker.open = !selected;
     }
 
     function renderCart() {
@@ -136,10 +118,8 @@
         });
         cartLines.replaceChildren(...lines);
 
-        const hasBranch = root.hasAttribute('data-has-branch');
-        checkout.hidden = !hasBranch || count === 0;
+        checkout.hidden = count === 0;
         checkoutLink.hidden = checkout.hidden;
-        chooseBranch.hidden = hasBranch;
         updateCheckoutButton();
     }
 
@@ -175,16 +155,6 @@
         }
     }
 
-    root.querySelector('[data-branch-form]')?.addEventListener('submit', event => {
-        event.preventDefault();
-        if (branchSelect.value !== cart.storeId && !saveCart(branchSelect.value, cart.items)) return;
-
-        renderBranch();
-        renderCart();
-        notify('');
-        location.hash = 'drinks';
-    });
-
     root.addEventListener('submit', event => {
         const form = event.target;
         if (!form.matches('[data-add-item], [data-update-item]')) return;
@@ -212,7 +182,7 @@
 
         const items = cart.items.filter(item => item.drinkId !== drinkId);
         if (quantity > 0) items.splice(index < 0 ? items.length : index, 0, { drinkId, quantity });
-        return saveCart(cart.storeId, items);
+        return saveCart(items);
     }
 
     cartLines.addEventListener('click', event => {
@@ -235,7 +205,6 @@
             const data = new FormData(checkoutForm);
             data.set('Checkout.CustomerToken', token);
             data.set('Checkout.OrderId', submitted.orderId);
-            data.set('Checkout.StoreId', submitted.storeId);
             submitted.items.forEach((item, index) => {
                 const key = 'Checkout.Items[' + index + ']';
                 data.set(key + '.DrinkId', item.drinkId);
@@ -282,7 +251,6 @@
 
     function restoreCart() {
         cart = readCart();
-        renderBranch();
         refreshPrices();
     }
 

@@ -27,7 +27,7 @@ else
             <article class="order-history-card">
                 <div class="order-history-card-heading">
                     <div>
-                        <h2>@order.StoreName</h2>
+                        <h2>@order.CustomerName</h2>
                         <p>@order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
                     </div>
                     <span class="order-status" data-status="@order.Status">@status</span>

@@ -11,9 +11,8 @@
         <dl class="order-info">
             <div><dt>Mã đơn</dt><dd class="order-id">@Model.Id</dd></div>
             <div><dt>Thời gian (UTC)</dt><dd>@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd></div>
-            <div><dt>Chi nhánh</dt><dd>@Model.StoreName <span class="cell-detail">@Model.StoreAddress</span></dd></div>
             <div><dt>Khách hàng</dt><dd>@Model.CustomerName <span class="cell-detail">@Model.CustomerPhone</span></dd></div>
-            <div><dt>Nhận hàng</dt><dd>@(Model.Fulfillment == FulfillmentMethod.Pickup ? "Nhận tại chi nhánh" : "Giao hàng")</dd></div>
+            <div><dt>Nhận hàng</dt><dd>@(Model.Fulfillment == FulfillmentMethod.Pickup ? "Tự đến lấy" : "Giao hàng")</dd></div>
             @if (Model.Fulfillment == FulfillmentMethod.Delivery)
             {
                 <div><dt>Địa chỉ giao</dt><dd>@Model.DeliveryAddress</dd></div>

@@ -8,10 +8,10 @@ namespace Koi.Web.Controllers.Admin;
 [Area("Admin"), Authorize(Roles = "Admin")]
 public class OrdersController(OrderService orders) : Controller
 {
-    public async Task<IActionResult> Index(Guid? storeId, OrderStatus? status, int page = 1)
+    public async Task<IActionResult> Index(OrderStatus? status, int page = 1)
     {
         if (status.HasValue && !Enum.IsDefined(status.Value)) return BadRequest();
-        return View(await orders.GetAdminListAsync(storeId, status, page));
+        return View(await orders.GetAdminListAsync(status, page));
     }
 
     [HttpGet]

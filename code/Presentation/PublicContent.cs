@@ -17,8 +17,6 @@ internal static class PublicContent
     private static readonly StoreCity[] Locations = Content.Locations.OrderBy(city => city.SortOrder).ThenBy(city => city.Id).ToArray();
     private static readonly NewsArticle[] News = Content.News.OrderByDescending(article => article.Date).ThenByDescending(article => article.Id).ToArray();
 
-    public static IReadOnlyList<Store> OrderingBranches { get; } =
-        Array.AsReadOnly(Stores.Where(store => store.AcceptsOrders).OrderBy(store => store.Name).ToArray());
 
     public static IReadOnlyList<Menu> Menus { get; } = Array.AsReadOnly(Content.Menus);
 

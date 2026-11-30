@@ -79,7 +79,7 @@
                                data-row-preview-trigger data-row-preview-title="Chi tiết đơn hàng"
                                data-row-preview-url="@Url.Action("Details", "Orders", new { id = order.Id, preview = true })">
                                 <span>
-                                    <strong>@order.StoreName</strong>
+                                    <strong>@order.CustomerName</strong>
                                     <small>@order.CreatedAt.ToString("dd/MM/yyyy · HH:mm", culture)</small>
                                 </span>
                                 <partial name="_OrderStatus" model="order.Status" />
