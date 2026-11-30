@@ -42,18 +42,10 @@ public class OrderController(
         if (!Guid.TryParse(ReadProtectedValue(CustomerPurpose, checkout.CustomerToken), out var customerId))
             return Unauthorized(new { message = "Mã trình duyệt đã hết hiệu lực. Vui lòng thử lại." });
 
-        try
-        {
             var orderId = await orders.CheckoutAsync(checkout, customerId);
             var receipt = protection.CreateProtector(ReceiptPurpose).Protect(orderId.ToString("D"));
             return Json(new { orderId, confirmationUrl = Url.Action(nameof(Complete), new { receipt }) });
-        }
-        catch (CheckoutException exception)
-        {
-            foreach (var (field, error) in exception.Errors)
-                ModelState.AddModelError(field, error.Message);
-            return ValidationProblem(ModelState);
-        }
+
     }
 
     [HttpGet]
